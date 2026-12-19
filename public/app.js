@@ -67,18 +67,95 @@
   };
 
   function extractClientEventId(rawInput) {
-    if (!rawInput) return null;
-    var input = rawInput.trim();
-    var hashIdx = input.indexOf('#');
-    if (hashIdx !== -1) input = input.slice(0, hashIdx).trim();
-
-    var candidate = '';
-    if (input.indexOf('?') !== -1) {
-      candidate = input.slice(input.indexOf('?') + 1).trim().split(/[&\s]/)[0];
-    } else {
-      candidate = input.split(/\s+/)[0];
+    if (!window.When2meetParser) return null;
+    try {
+      return window.When2meetParser.extractEventId(rawInput);
+    } catch (_) {
+      return null;
     }
-    return /^\d{4,}-[A-Za-z0-9]+$/.test(candidate) ? candidate : null;
+  }
+
+  var CORS_PROXIES = [
+    function (url) {
+      return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+    },
+    function (url) {
+      return 'https://corsproxy.io/?url=' + encodeURIComponent(url);
+    },
+    function (url) {
+      return 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(url);
+    },
+  ];
+
+  async function fetchWithTimeout(url, timeoutMs) {
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = controller
+      ? setTimeout(function () {
+          controller.abort();
+        }, timeoutMs)
+      : null;
+    try {
+      return await fetch(url, controller ? { signal: controller.signal } : undefined);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  async function fetchEventData(rawInput) {
+    if (!window.When2meetParser) {
+      throw new Error('Parser script failed to load.');
+    }
+
+    var eventId = window.When2meetParser.extractEventId(rawInput);
+    var host = (window.location.hostname || '').toLowerCase();
+    var isGitHubPages = host.endsWith('.github.io');
+
+    // On local Node server (or any host exposing /api/when2meet), try the backend first.
+    if (!isGitHubPages) {
+      try {
+        var apiRes = await fetchWithTimeout(
+          '/api/when2meet?url=' + encodeURIComponent(rawInput),
+          10000
+        );
+        var contentType = (apiRes.headers.get('content-type') || '').toLowerCase();
+        if (contentType.indexOf('application/json') !== -1) {
+          var apiData = await apiRes.json();
+          if (apiRes.ok) return apiData;
+          if (apiRes.status !== 404 && apiRes.status !== 405) {
+            throw new Error(apiData.error || 'Failed to load event.');
+          }
+        }
+      } catch (err) {
+        // Re-throw explicit API validation errors; otherwise fall back to browser proxies.
+        if (err && err.message && err.message.indexOf('Invalid When2meet') !== -1) {
+          throw err;
+        }
+      }
+    }
+
+    // Pure static hosting (e.g. GitHub Pages): fetch via CORS proxy and parse in browser.
+    var targetUrl = 'https://www.when2meet.com/?' + eventId;
+    var lastError = null;
+    for (var i = 0; i < CORS_PROXIES.length; i++) {
+      var proxyUrl = CORS_PROXIES[i](targetUrl);
+      try {
+        var res = await fetchWithTimeout(proxyUrl, 12000);
+        if (!res.ok) {
+          lastError = new Error('Proxy returned HTTP ' + res.status);
+          continue;
+        }
+        var html = await res.text();
+        return window.When2meetParser.parseWhen2meetHtml(html, eventId);
+      } catch (err) {
+        lastError = err;
+      }
+    }
+
+    throw new Error(
+      'Unable to fetch event directly from When2meet in the browser' +
+        (lastError && lastError.message ? ' (' + lastError.message + ').' : '.') +
+        ' Please try refreshing later.'
+    );
   }
 
   function setStatus(text, kind) {
@@ -606,11 +683,7 @@
     restoreLeftSide();
 
     try {
-      var res = await fetch('/api/when2meet?url=' + encodeURIComponent(trimmed));
-      var data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to load event.');
-      }
+      var data = await fetchEventData(trimmed);
 
       state.event = data;
       state.slotLookup = new Map();
@@ -636,7 +709,8 @@
       el.navRefresh.style.display = '';
 
       if (window.history && window.history.replaceState) {
-        window.history.replaceState(null, '', '/?' + data.eventId);
+        var basePath = window.location.pathname || '/';
+        window.history.replaceState(null, '', basePath + '?' + data.eventId);
       }
 
       state.activeTimeZone =
