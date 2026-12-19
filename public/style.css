@@ -1,0 +1,340 @@
+body {
+  margin: 0px;
+  border: 0px;
+  font-family: arial, helvetica, sans-serif;
+  background-color: black;
+}
+
+table {
+  empty-cells: show;
+}
+
+#MenuTop {
+  font-size: 16px;
+  padding-right: 10px;
+  padding-left: 10px;
+  background-color: black;
+  color: #dedede;
+}
+
+#MenuTopLeft {
+  float: left;
+}
+
+#MenuTopRight {
+  float: right;
+}
+
+#MenuTop a {
+  display: block;
+  float: left;
+  padding: 2px 10px 6px 10px;
+  color: #dedede;
+  text-decoration: none;
+  border-top: black 4px solid;
+}
+
+#MenuTop a:hover {
+  background-color: #dedede;
+  color: black;
+  border-top: #dedede 4px solid;
+}
+
+#MenuTop a.selected {
+  border-top: #00ff00 4px solid;
+}
+
+#MainBody {
+  background-color: white;
+  margin: 0px;
+  border: 0px;
+  padding: 0px 0px 30px 0px;
+  min-height: 100vh;
+}
+
+#NewEventNameDiv {
+  padding: 20px 20px 20px 20px;
+  font-size: 30px;
+}
+
+.EventMeta {
+  font-size: 12px;
+  padding-top: 12px;
+  line-height: 1.5;
+}
+
+#EventUrlInput {
+  width: 340px;
+  max-width: 75vw;
+  font-family: arial, helvetica, sans-serif;
+  font-size: 12px;
+}
+
+#LoadBtn {
+  font-family: arial, helvetica, sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#StatusMessage {
+  margin-left: 8px;
+  font-size: 12px;
+}
+
+#StatusMessage.error {
+  color: #cc0000;
+}
+
+#StatusMessage.loading {
+  color: #555555;
+}
+
+#ChooseTimeZone {
+  padding-top: 8px;
+}
+
+#AvailabilityGrids {
+  white-space: nowrap;
+}
+
+.HalfColumn {
+  width: 50%;
+  display: inline-block;
+  white-space: nowrap;
+  overflow: auto;
+  vertical-align: top;
+  text-align: center;
+}
+
+.HalfPanel {
+  white-space: nowrap;
+  padding-bottom: 4px;
+  text-align: center;
+  font-size: 18px;
+  display: inline-block;
+}
+
+.InlineBlock {
+  display: inline-block;
+}
+
+.GridTitle {
+  margin-left: 40px;
+}
+
+.GridSubtitle {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 10px 0px 10px 0px;
+}
+
+.SlotTable td {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#GroupKey {
+  display: inline-block;
+  vertical-align: middle;
+  padding: 0px 5px 0px 5px;
+}
+
+.FilterActions {
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.FilterActions a {
+  color: #0000ee;
+}
+
+#SelectedCountText {
+  margin-left: 8px;
+  color: #555555;
+}
+
+.PeopleTable {
+  margin: 0 auto 10px auto;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+  min-width: 240px;
+}
+
+.PeopleTable tr {
+  border-bottom: 1px solid #dedede;
+}
+
+.PeopleTable td {
+  padding: 4px 6px;
+  vertical-align: middle;
+}
+
+.PeopleTable tr:hover {
+  background-color: #f4f4f4;
+}
+
+.PeopleTable label {
+  cursor: pointer;
+  display: inline-block;
+}
+
+.OnlyLink {
+  color: #0000ee;
+  font-size: 11px;
+  cursor: pointer;
+  text-decoration: underline;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: arial, helvetica, sans-serif;
+}
+
+.SlotCount {
+  color: #666666;
+  font-size: 11px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.EmptyNote {
+  color: #888888;
+  font-size: 11px;
+  font-style: italic;
+}
+
+.FilterHint {
+  color: #444444;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 8px;
+}
+
+.GridContainer {
+  white-space: nowrap;
+  text-align: left;
+}
+
+.TimeAxis {
+  display: inline-block;
+  vertical-align: bottom;
+  text-align: right;
+}
+
+.TimeAxisRow {
+  font-size: 0px;
+  vertical-align: top;
+}
+
+.TimeAxisCell {
+  vertical-align: top;
+  display: inline-block;
+  width: 44px;
+  height: 9px;
+  font-size: 0px;
+  border-left: 1px white solid;
+  border-right: 1px white solid;
+}
+
+.TimeAxisCell.hour-spacer {
+  margin-top: 1px;
+}
+
+.TimeAxisCell.last-row {
+  margin-bottom: 8px;
+}
+
+.TimeAxisLabel {
+  text-align: right;
+  width: 44px;
+  font-size: 10px;
+  margin: 4px 4px 0px 0px;
+  white-space: nowrap;
+}
+
+.GridColumns {
+  display: inline-block;
+  vertical-align: bottom;
+  text-align: left;
+}
+
+.DateHeaders {
+  font-size: 0px;
+  white-space: nowrap;
+}
+
+.DateHeader {
+  display: inline-block;
+  text-align: center;
+  font-size: 10px;
+  width: 44px;
+  padding-right: 1px;
+  vertical-align: bottom;
+}
+
+.DateHeader.gap-after {
+  margin-right: 10px;
+  padding-left: 1px;
+}
+
+.DateHeaderDay {
+  display: inline-block;
+  font-size: 16px;
+}
+
+.GroupGrid {
+  background-color: white;
+  display: block;
+}
+
+.GridRow {
+  font-size: 0px;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.GridCell {
+  vertical-align: top;
+  display: inline-block;
+  width: 44px;
+  height: 9px;
+  font-size: 0px;
+  border-left: 1px black solid;
+  background: #ffffff;
+  cursor: default;
+}
+
+.GridCell.hour-top {
+  border-top: 1px black solid;
+}
+
+.GridCell.half-top {
+  border-top: 1px black dotted;
+}
+
+.GridCell.block-right {
+  border-right: 1px black solid;
+}
+
+.GridCell.gap-after {
+  margin-right: 10px;
+}
+
+.GridCell.last-row {
+  margin-bottom: 7px;
+  border-bottom: 1px black solid;
+}
+
+@media (max-width: 900px) {
+  #AvailabilityGrids {
+    white-space: normal;
+  }
+  .HalfColumn {
+    width: 100%;
+    display: block;
+  }
+  #LeftPanel .GridTitle,
+  #SlotAvailability .GridTitle {
+    margin-left: 0px;
+  }
+}

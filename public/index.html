@@ -1,0 +1,121 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>When2meet Availability Filter</title>
+  <link rel="stylesheet" href="style.css" type="text/css" media="screen">
+</head>
+<body bgcolor="black">
+
+<div id="MenuTop">
+  <div id="MenuTopLeft">
+    <a href="#" class="selected" id="NavCurrent">Group Availability</a>
+    <a href="https://www.when2meet.com/" target="_blank" rel="noopener noreferrer">Open When2meet</a>
+    <a href="#" id="NavOpenOriginal" target="_blank" rel="noopener noreferrer" style="display:none;">Original Event</a>
+  </div>
+  <div id="MenuTopRight">
+    <a href="#" id="NavRefresh" style="display:none;">Refresh</a>
+  </div>
+  <br clear="all">
+</div>
+
+<div id="MainBody">
+
+  <div id="NewEventNameDiv">
+    <div id="EventTitle">When2meet</div>
+    <div class="EventMeta">
+      <form id="EventForm" onsubmit="return false;" style="margin:0; padding:0;">
+        When2meet link:
+        <input type="text" id="EventUrlInput" placeholder="https://www.when2meet.com/?40392392-6nVrE or ?40392392-6nVrE" autocomplete="off" spellcheck="false">
+        <input type="submit" id="LoadBtn" value="Load">
+        <span id="StatusMessage"></span>
+      </form>
+      <div id="EventShareLine" style="display:none; padding-top:6px;">
+        Viewing <a id="EventSourceLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+      </div>
+      <div id="ChooseTimeZone" style="display:none;">
+        <span id="YourTimeZone">Your Time Zone: </span>
+        <select name="ParticipantTimeZone" id="ParticipantTimeZone"></select>
+      </div>
+    </div>
+  </div>
+
+  <div id="AvailabilityGrids" style="display:none;">
+    <div class="HalfColumn" onselectstart="return false;">
+      <div class="HalfPanel">
+
+        <div id="SlotAvailability" style="display:none;">
+          <div class="GridTitle">
+            <div id="AvailableFraction" class="InlineBlock">0/0</div>&nbsp;Available
+            <div class="GridSubtitle">
+              <div id="AvailableDate">&nbsp;</div>
+              <table class="SlotTable">
+                <tr>
+                  <td width="200" align="center"><b><u>Available</u></b></td>
+                  <td width="200" align="center"><b><u>Unavailable</u></b></td>
+                </tr>
+                <tr>
+                  <td valign="top" align="center"><div id="Available"></div></td>
+                  <td valign="top" align="center"><div id="Unavailable"></div></td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="LeftPanel">
+          <div class="GridTitle">
+            People<br>
+            <div class="GridSubtitle">
+              <div class="FilterActions">
+                <a href="#" id="SelectAllLink">All</a>
+                &nbsp;|&nbsp;
+                <a href="#" id="SelectNoneLink">None</a>
+                <span id="SelectedCountText"></span>
+              </div>
+              <table id="PeopleTable" class="PeopleTable"></table>
+              <div class="FilterHint">
+                Check one or more people to filter the grid.<br>
+                Click "only" to view a single person.<br>
+                Mouseover the calendar to see who is available.
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><div class="HalfColumn" onselectstart="return false;">
+      <div class="HalfPanel">
+        <div id="GroupAvailability">
+          <div id="GroupGrid">
+            <div class="GridTitle InlineBlock" style="margin-left:40px;">
+              <span id="GroupGridTitle">Group's Availability</span>
+              <div class="GridSubtitle">
+                <div style="padding:5px;">
+                  <div id="MinAvailable" class="InlineBlock">0/0</div>&nbsp;Available
+                  <div id="GroupKey"></div>
+                  <div id="MaxAvailable" class="InlineBlock">0/0</div>&nbsp;Available
+                </div>
+                Mouseover the Calendar to See Who Is Available
+              </div>
+            </div>
+            <br clear="all">
+
+            <div id="GridContainer" class="GridContainer">
+              <div id="TimeAxis" class="TimeAxis"></div><div id="GridColumns" class="GridColumns">
+                <div id="DateHeaders" class="DateHeaders"></div>
+                <div id="GroupGridSlots" class="GroupGrid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

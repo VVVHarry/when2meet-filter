@@ -1,0 +1,15 @@
+{
+  "name": "when2meet-filter",
+  "version": "1.0.0",
+  "description": "Filter individual or multiple participants' availability on any When2meet event, using the original When2meet UI.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}
