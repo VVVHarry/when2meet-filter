@@ -75,9 +75,9 @@
 
   var CORS_PROXIES = [
     {
-      name: 'corsfix',
+      name: 'cors.dev',
       url: function (targetUrl) {
-        return 'https://proxy.corsfix.com/?' + targetUrl;
+        return 'https://proxy.cors.dev/?url=' + encodeURIComponent(targetUrl);
       },
     },
     {
@@ -814,14 +814,12 @@
     }
   });
 
-  // Initial load: only auto-fill and load when a valid event ID is present in the URL query string.
+  // Initial load: only load automatically when a valid event ID is present in the URL query string.
+  // Keep the input empty when the page opens; the user pastes a link there when needed.
+  el.urlInput.value = '';
   var initialQuery = window.location.search;
   var initialId = extractClientEventId(initialQuery);
   if (initialId) {
-    var initialUrl = 'https://www.when2meet.com/?' + initialId;
-    el.urlInput.value = initialUrl;
-    loadEvent(initialUrl);
-  } else {
-    el.urlInput.value = '';
+    loadEvent('https://www.when2meet.com/?' + initialId);
   }
 })();

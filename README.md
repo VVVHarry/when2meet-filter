@@ -32,7 +32,7 @@ When2meet 很适合快速收集大家的时间，但原生页面在成员较多�
 本项目采用 **Node.js + 浏览器共用的零依赖解析器**（`public/parser.js`）：
 
 1. **GitHub Pages 纯静态模式**  
-   部署在 `*.github.io` 等纯静态环境时，浏览器无法直接请求 `when2meet.com`（受 CORS 跨域策略限制）。前端会自动通过公共 CORS 代理获取活动 HTML，再由浏览器端的 `When2meetParser` 直接解析 `TimeOfSlot`、`PeopleNames`、`PeopleIDs`、`AvailableAtSlot` 等字段并渲染日历。  
+   部署在 `*.github.io` 等纯静态环境时，浏览器无法直接请求 `when2meet.com`（受 CORS 跨域策略限制）。前端会自动通过公共 CORS 代理（优先使用 `proxy.cors.dev`）获取活动 HTML，再由浏览器端的 `When2meetParser` 直接解析 `TimeOfSlot`、`PeopleNames`、`PeopleIDs`、`AvailableAtSlot` 等字段并渲染日历。  
    当某个公共代理不可用或超时时，会自动切换下一个备用代理。
 
 2. **本地 Node.js 服务模式**  
