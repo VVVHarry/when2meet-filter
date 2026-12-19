@@ -1,8 +1,6 @@
 (function () {
   'use strict';
 
-  var DEFAULT_EVENT_URL = 'https://www.when2meet.com/?40392392-6nVrE';
-
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -76,14 +74,36 @@
   }
 
   var CORS_PROXIES = [
-    function (url) {
-      return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+    {
+      name: 'corsfix',
+      url: function (targetUrl) {
+        return 'https://proxy.corsfix.com/?' + targetUrl;
+      },
     },
-    function (url) {
-      return 'https://corsproxy.io/?url=' + encodeURIComponent(url);
+    {
+      name: 'allorigins-raw',
+      url: function (targetUrl) {
+        return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(targetUrl);
+      },
     },
-    function (url) {
-      return 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(url);
+    {
+      name: 'allorigins-get',
+      url: function (targetUrl) {
+        return 'https://api.allorigins.win/get?url=' + encodeURIComponent(targetUrl);
+      },
+      extractHtml: function (text) {
+        var data = JSON.parse(text);
+        if (!data || typeof data.contents !== 'string') {
+          throw new Error('Empty response from allorigins.');
+        }
+        return data.contents;
+      },
+    },
+    {
+      name: 'codetabs',
+      url: function (targetUrl) {
+        return 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(targetUrl);
+      },
     },
   ];
 
@@ -135,26 +155,41 @@
 
     // Pure static hosting (e.g. GitHub Pages): fetch via CORS proxy and parse in browser.
     var targetUrl = 'https://www.when2meet.com/?' + eventId;
-    var lastError = null;
+    var proxyErrors = [];
     for (var i = 0; i < CORS_PROXIES.length; i++) {
-      var proxyUrl = CORS_PROXIES[i](targetUrl);
+      var proxy = CORS_PROXIES[i];
+      var proxyUrl = proxy.url(targetUrl);
       try {
-        var res = await fetchWithTimeout(proxyUrl, 12000);
+        var res = await fetchWithTimeout(proxyUrl, 8000);
         if (!res.ok) {
-          lastError = new Error('Proxy returned HTTP ' + res.status);
+          var detail = 'HTTP ' + res.status;
+          try {
+            var errText = await res.text();
+            var errJson = JSON.parse(errText);
+            if (errJson && errJson.corsfix_error === 'domain_not_registered') {
+              detail = 'domain not registered on corsfix.com (' + host + ')';
+            } else if (errJson && errJson.error) {
+              detail = String(errJson.error);
+            }
+          } catch (_) {}
+          proxyErrors.push(proxy.name + ': ' + detail);
           continue;
         }
-        var html = await res.text();
+        var rawText = await res.text();
+        var html = proxy.extractHtml ? proxy.extractHtml(rawText) : rawText;
         return window.When2meetParser.parseWhen2meetHtml(html, eventId);
       } catch (err) {
-        lastError = err;
+        var msg = err && err.name === 'AbortError'
+          ? 'timed out'
+          : (err && err.message ? err.message : 'failed');
+        proxyErrors.push(proxy.name + ': ' + msg);
       }
     }
 
     throw new Error(
-      'Unable to fetch event directly from When2meet in the browser' +
-        (lastError && lastError.message ? ' (' + lastError.message + ').' : '.') +
-        ' Please try refreshing later.'
+      'Unable to fetch event directly from When2meet in the browser (' +
+        proxyErrors.join('; ') +
+        '). Please try refreshing later.'
     );
   }
 
@@ -779,14 +814,14 @@
     }
   });
 
-  // Initial load: check browser query string first (e.g. /?40392392-6nVrE),
-  // otherwise load the default example event.
+  // Initial load: only auto-fill and load when a valid event ID is present in the URL query string.
   var initialQuery = window.location.search;
   var initialId = extractClientEventId(initialQuery);
-  var initialUrl = initialId
-    ? 'https://www.when2meet.com/?' + initialId
-    : DEFAULT_EVENT_URL;
-
-  el.urlInput.value = initialUrl;
-  loadEvent(initialUrl);
+  if (initialId) {
+    var initialUrl = 'https://www.when2meet.com/?' + initialId;
+    el.urlInput.value = initialUrl;
+    loadEvent(initialUrl);
+  } else {
+    el.urlInput.value = '';
+  }
 })();
