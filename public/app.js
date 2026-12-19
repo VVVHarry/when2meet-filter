@@ -160,7 +160,7 @@
       var proxy = CORS_PROXIES[i];
       var proxyUrl = proxy.url(targetUrl);
       try {
-        var res = await fetchWithTimeout(proxyUrl, 8000);
+        var res = await fetchWithTimeout(proxyUrl, 15000);
         if (!res.ok) {
           var detail = 'HTTP ' + res.status;
           try {
@@ -815,8 +815,19 @@
   });
 
   // Initial load: only load automatically when a valid event ID is present in the URL query string.
-  // Keep the input empty when the page opens; the user pastes a link there when needed.
-  el.urlInput.value = '';
+  // Keep the input empty when the page opens (including when the browser restores form values on reload).
+  function clearUrlInput() {
+    el.urlInput.value = '';
+  }
+  clearUrlInput();
+  window.addEventListener('pageshow', function () {
+    clearUrlInput();
+    setTimeout(clearUrlInput, 0);
+  });
+  window.addEventListener('load', function () {
+    clearUrlInput();
+  });
+
   var initialQuery = window.location.search;
   var initialId = extractClientEventId(initialQuery);
   if (initialId) {
